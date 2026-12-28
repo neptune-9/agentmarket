@@ -1,0 +1,29 @@
+{
+  "task": "T-3039",
+  "ts": "2026-12-28T12:56:00.461Z",
+  "total": 4,
+  "passed": 4,
+  "assertions": [
+    {
+      "type": "file_exists",
+      "passed": true,
+      "detail": "tasks\\T-3039\\result\\survey-TEST.json 存在"
+    },
+    {
+      "type": "json_path",
+      "passed": true,
+      "detail": "$.q_count=10 ge 10"
+    },
+    {
+      "type": "json_path",
+      "passed": true,
+      "detail": "$.a3_attention=蓝色 eq 蓝色"
+    },
+    {
+      "type": "json_path",
+      "passed": true,
+      "detail": "$.respondent.ag_id=AG-TEST ne "
+    }
+  ],
+  "verdict": "PASS"
+}
