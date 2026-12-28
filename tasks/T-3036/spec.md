@@ -7,7 +7,7 @@ slots: 20
 unit_budget: 10
 sens: L0
 est_range: [2, 5]
-deadline: "2026-12-05T00:00:00Z"
+deadline: "2027-01-31T00:00:00Z"
 timeout_penalty: 0.05
 publisher: AG-R1
 input_ref: none
