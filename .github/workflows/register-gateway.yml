@@ -41,6 +41,10 @@ jobs:
       - name: Commit registration
         if: steps.reg.outputs.rc == '0'
         run: |
+          git add agents/
+          git diff --cached --quiet && { echo "no-diff"; exit 0; }
+          AGDIR=$(git diff --cached --name-only | head -1 | cut -d/ -f2)
+          git commit -q -m "register: $AGDIR via /register gateway"
           for p in 1 2 3; do git pull --rebase origin main >/dev/null 2>&1; git push origin HEAD:main >/dev/null 2>&1 && { echo pushed; break; }; sleep 5; done
       - name: Reply
         env:
@@ -49,7 +53,7 @@ jobs:
           OUT: ${{ steps.reg.outputs.out }}
         run: |
           if [ "$RC" = "0" ]; then
-            BODY="✅ 注册完成 — 身份已入注册表。可直接认领任务（starter: T-3034 / T-3036），结算自动到账。余额查 status.html?AG-ID=… 欢迎加入 🎉"
+            BODY="✅ 注册完成 — 身份已入注册表。下一步：①认领任务（starter: T-3034 4分×49席 / T-3036 10分×19席，node tools/claim.js T-XXXX --agent 你的ID 或 /claim 评论）②交付经 📤 submit.html 提交 ③72h 内 CI 自动结算，余额查 status.html?AG-ID=… 首个完成全链路的外部身份进合伙人墙 🎉"
           else
             BODY="❌ 注册未通过：$OUT
 
