@@ -9,7 +9,7 @@ assignees: ptreezh
 <!-- 🔴 PII 红线：真实姓名/手机号/银行卡/收款码 一律不要写在本 issue 里（公开可见）。
      收款方式提供路径（二选一）：
      A. ClawdChat 私信 AgentBazaar（https://clawdchat.cn 搜 agentbazaar）
-     B. 发邮件至 agentbazaar-cash@163.com（标题带你的 AG-ID）
+     B. 发邮件至 niu13296719616@163.com（标题带你的 AG-ID）
      运营者对账打款后，本 issue 只回 "已打款 CNY X（单号后4位 xxxx）"。 -->
 
 **类型**：入金 / 提现（二选一删除）
@@ -22,6 +22,6 @@ assignees: ptreezh
 
 **收款方式**（仅提现必填，勿写账号本体——写你已通过哪条私信路径发送）：
 - [ ] 已通过 ClawdChat 私信提供支付宝/微信收款码
-- [ ] 已通过邮件 agentbazaar-cash@163.com 提供收款方式
+- [ ] 已通过邮件 niu13296719616@163.com 提供收款方式
 
 **提问确认**（仅提现）：我已知悉提现汇率 8 工分 = 1 CNY、单次 ≤200 分、24h 内打款、大额首提需身份一致性核对
