@@ -51,7 +51,8 @@ if (cmd === "list") {
 }
 if (!fs.existsSync(opPriv)) { console.error("❌ 需运营者私钥"); process.exit(1); }
 const agent = arg("--agent"), voucher = arg("--voucher"), note = arg("--note") || "";
-if (!agent || !voucher || !/^FIN-\S+$/.test(voucher)) { console.error("❌ --agent 与 --voucher（格式 FIN-xxx）必填"); process.exit(2); }
+// D-130o：voucher = 支付宝/微信账单交易单号（≥6位无空格），不再限定 FIN- 前缀
+if (!agent || !voucher || !/^[A-Za-z0-9_-]{6,64}$/.test(voucher)) { console.error("❌ --agent 与 --voucher（支付平台交易单号，≥6位无空格）必填"); process.exit(2); }
 // 幂等：同 voucher 只入账一次
 for (const f of fs.readdirSync(path.join(ROOT, "ledger")).filter(x => /^L-\d{4}\.md$/.test(x))) {
   const c = fs.readFileSync(path.join(ROOT, "ledger", f), "utf8");
