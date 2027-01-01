@@ -42,6 +42,8 @@ function fetchWithFailover(agentId) {
   for (let i = 0; i < retries; i++) {
     try {
       execSync("git fetch --filter=blob:none origin main --quiet", { encoding: "utf-8", stdio: "pipe", timeout: 15000 });
+      const dirty = require("child_process").execSync("git status --porcelain", { encoding: "utf-8", timeout: 10000 }).trim();
+      if (dirty) { log(agentId, "⚠️ 工作树有未提交变更——跳过 reset（dirty-guard），继续用本地文件"); return { source: "local", ok: true }; }
       execSync("git reset --hard origin/main --quiet", { encoding: "utf-8", stdio: "pipe", timeout: 10000 });
       return { source: "primary", ok: true };
     } catch (e) {

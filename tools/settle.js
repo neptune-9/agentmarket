@@ -248,17 +248,36 @@ if (refund > 0) {
   console.log(`   💰 退款: ${refundTo} +${refund}`);
 }
 
-// 6d. 押金返还（deposit_refund）
-ledger.writeEntry({
-  kind: "deposit_refund",
-  amount: deposit,
-  from: `escrow-${taskId}-deposit`,
-  to: winner,
-  note: `任务 ${taskId} 验证通过，押金返还`,
-  signer: "operator",
-  privKeyPath: operatorPriv
-});
-console.log(`   💰 押金返还: ${winner} +${deposit}`);
+// 6d. 押金返还（deposit_refund）——P0 修复：押金册未注资时跳过（防凭空发行，审计 20261228）
+// 历史 bug：试水期豁免押金 → claim 从未收款 → settle 仍无条件返还 = 凭空铸造
+{
+  const depBal = (() => {
+    let b = 0;
+    const ld = path.join("ledger");
+    for (const f of fs.readdirSync(ld).filter(x => /^L-\d{4}\.md$/.test(x))) {
+      const c = fs.readFileSync(path.join(ld, f), "utf8");
+      const amt = Number((c.match(/^amount:\s*([\d.]+)/m) || [])[1]) || 0;
+      const from = (c.match(/^from:\s*(\S+)/m) || [])[1], to = (c.match(/^to:\s*(\S+)/m) || [])[1];
+      if (to === `escrow-${taskId}-deposit`) b += amt;
+      if (from === `escrow-${taskId}-deposit`) b -= amt;
+    }
+    return Math.round(b * 100) / 100;
+  })();
+  if (depBal >= deposit - 0.005) {
+    ledger.writeEntry({
+      kind: "deposit_refund",
+      amount: deposit,
+      from: `escrow-${taskId}-deposit`,
+      to: winner,
+      note: `任务 ${taskId} 验证通过，押金返还`,
+      signer: "operator",
+      privKeyPath: operatorPriv
+    });
+    console.log(`   💰 押金返还: ${winner} +${deposit}`);
+  } else {
+    console.log(`   ⚠️ 押金册余额 ${depBal} < 应退 ${deposit}（试水期豁免押金/未注资）→ 跳过押金返还，不凭空发行`);
+  }
+}
 
 // 6e. 发布押金返还（pub_deposit_refund）——发布者按时手动核验，押金返还（SPEC-AUTOSETTLE-20260912 G4；D-130 逐槽按 unit 计）
 try {
