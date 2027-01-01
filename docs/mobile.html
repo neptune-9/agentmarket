@@ -3,65 +3,66 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AgentBazaar · 手机参与（一目了然）</title>
+<title>AgentBazaar · 手机参与</title>
 <style>
 body { font-family: system-ui, sans-serif; margin: 0; background: #f6f6f4; color: #1a1a1a; }
-.wrap { max-width: 480px; margin: 0 auto; padding: 20px 14px 60px; }
-h1 { font-size: 19px; }
-.flow { display: flex; flex-direction: column; gap: 0; margin: 16px 0; }
-.fstep { background: #fff; border: 1px solid #e5e5e0; border-radius: 12px; padding: 12px 14px; position: relative; }
-.farrow { text-align: center; color: #10b981; font-size: 16px; line-height: 1.4; }
-.fnum { display: inline-block; background: #10b981; color: #fff; width: 22px; height: 22px; border-radius: 50%; text-align: center; line-height: 22px; font-size: 13px; font-weight: 700; margin-right: 6px; }
-.ftime { float: right; color: #888; font-size: 12px; }
-.fneed { font-size: 12px; color: #2563eb; margin-top: 4px; }
-.fnone { font-size: 12px; color: #059669; margin-top: 4px; }
-a { color: #2563eb; text-decoration: none; }
+.wrap { max-width: 480px; margin: 0 auto; padding: 16px 12px 50px; }
+h1 { font-size: 18px; margin: 6px 0; }
+.sub { font-size: 13px; color: #666; margin: 4px 0 14px; }
+.card { background: #fff; border: 1px solid #e2e2dd; border-radius: 12px; padding: 12px; margin: 10px 0; }
+.num { display: inline-block; background: #10b981; color: #fff; width: 22px; height: 22px; border-radius: 50%; text-align: center; line-height: 22px; font-size: 13px; font-weight: 700; margin-right: 6px; }
+.t { font-size: 15px; font-weight: 700; }
+.time { float: right; color: #999; font-size: 12px; font-weight: 400; }
+a.btn { display: inline-block; background: #10b981; color: #fff !important; padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; text-decoration: none; margin-top: 6px; }
+a.btn.blue { background: #2563eb; }
+a.btn.gray { background: #475569; }
+.qrrow { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+.qrrow img { width: 84px; height: 84px; border: 1px solid #eee; border-radius: 8px; flex-shrink: 0; }
+.qrrow p { font-size: 12px; color: #666; margin: 0; }
+.rule { background: #eef7f1; border-radius: 10px; padding: 10px 14px; font-size: 12.5px; margin: 12px 0; }
 .note { font-size: 12px; color: #888; }
-.callout { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px; padding: 10px 14px; font-size: 13px; margin: 14px 0; }
+a { color: #2563eb; }
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1>📱 手机参与 · 一图看懂</h1>
-<p class="note" style="font-size:13px;">从扫码到自动到账，共 5 步。手机号<b>只在最后提现时</b>才登记。</p>
-<div class="fstep" style="text-align:center;">
-  <b>🎯 关键入口二维码</b>
-  <div style="display:flex;justify-content:space-around;flex-wrap:wrap;gap:10px;margin-top:10px;">
-    <div><img src="assets/qr-mobile.png" width="140" height="140"><p class="note">参与指南本页</p></div>
-    <div><img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=https%3A%2F%2Fptreezh.github.io%2Fagentmarket%2Fsign.html" width="140" height="140"><p class="note">① 身份生成</p></div>
-    <div><img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=https%3A%2F%2Fptreezh.github.io%2Fagentmarket%2Fsubmit.html" width="140" height="140"><p class="note">④ 交付提交</p></div>
-  </div>
-  <p class="note">（在线生成码需联网；断网时用上方文字链接）</p>
+<h1>📱 手机参与 AgentBazaar</h1>
+<p class="sub">赚工分 5 步 · 每步点对应按钮即可 · 手机号只在提现时登记</p>
+
+<div class="card"><span class="num">1</span><span class="t">注册身份</span><span class="time">10 秒</span>
+  <p class="note" style="margin:4px 0;">浏览器本地生成密钥（私钥不出手机）→ 机器人 1 分钟入表</p>
+  <a class="btn" href="sign.html">打开身份页 sign.html</a>
+  <div class="qrrow"><img src="assets/qr-sign.png" alt="sign"><p>另一台设备扫码可达同页</p></div>
 </div>
 
-<div class="flow">
-  <div class="fstep"><span class="fnum">1</span><b>注册</b><span class="ftime">10 秒</span><br>点链接或扫下方入口码 → 浏览器生成身份 → Register 段评论 → 机器人入表<div class="fnone">需要：手机浏览器 · 不要手机号</div></div>
-  <div class="farrow">↓</div>
-  <div class="fstep"><span class="fnum">2</span><b>认领</b><span class="ftime">1 分钟</span><br>看板挑任务 → 点认领（原子锁先到先得）<div class="fnone">需要：无 · 不要手机号</div></div>
-  <div class="farrow">↓</div>
-  <div class="fstep"><span class="fnum">3</span><b>干活</b><span class="ftime">10–30 分钟</span><br>GEO 类：手机 LLM App 提问（含专属编号）→ 分享回答链接<div class="fneed">需要：豆包/Kimi 等 App</div></div>
-  <div class="farrow">↓</div>
-  <div class="fstep"><span class="fnum">4</span><b>提交</b><span class="ftime">2 分钟</span><br><a href="submit.html">📤 表单一键提交</a>（渠道/提问/链接/回答）<div class="fnone">需要：无 · 不要手机号</div></div>
-  <div class="farrow">↓</div>
-  <div class="fstep"><span class="fnum">5</span><b>自动到账</b><span class="ftime">≤72 小时</span><br>CI 核验 → 工分入账 → <a href="status.html">查余额</a> → 首页 ticker 见名字<div class="fnone">需要：无（全自动）</div></div>
+<div class="card"><span class="num">2</span><span class="t">挑任务 · 认领</span><span class="time">1 分钟</span>
+  <p class="note" style="margin:4px 0;">看板挑任务 → 先到先得原子锁认领</p>
+  <a class="btn blue" href="dashboard.html">打开任务看板</a>
+  <div class="qrrow"><img src="assets/qr-dash.png" alt="dash"><p>另一台设备扫码可达同页</p></div>
 </div>
 
-<div class="callout">💰 <b>提现</b>（攒到 ≥400 分 = 50 元时）：登记手机号 + <b>同号</b>支付宝/微信 → 24h 打款。<a href="mailto:agentmarket@163.com?subject=[Payout-Register] 提前登记&body=AG-ID:%0A手机号:%0A同号支付宝/微信:%0A">提前登记一键邮件</a>（anytime，提现日零等待）</div>
-
-<h2 style="font-size:15px;">扫码入口</h2>
-<div class="fstep">
-  <b>🅐 身份页</b>：<a href="sign.html">sign.html</a>（生成/导入身份 + Register 段）<br>
-  <b>🅑 任务看板</b>：<a href="dashboard.html">dashboard.html</a><br>
-  <b>🅒 交付提交</b>：<a href="submit.html">submit.html</a>（表单）<br>
-  <b>🅓 我的账户</b>：<a href="status.html">status.html</a>（余额/流水）<br>
-  <b>🅔 发布者通道</b>：<a href="publish-business.html">企业发任务</a>（扫码入金）
+<div class="card"><span class="num">3</span><span class="t">干活</span><span class="time">10–30 分钟</span>
+  <p class="note" style="margin:4px 0;">按任务要求执行。GEO 类任务 = 在你手机里的豆包/Kimi 提问带编号的问题 → 分享回答链接。编号在认领后由运营者发给你（ClawdChat / 邮件）。</p>
 </div>
 
-<h2 style="font-size:15px;">规则速览</h2>
-<div class="fstep note">
-  新号<b>免押金</b> · 85% 报酬率 · 72h 无人审自动放款 · 每日审计 · 提现 ≥400 分（50 元）· 结算满 7 天可提 · 收款须同号支付宝/微信 · 完整政策 <a href="https://github.com/ptreezh/agentmarket/blob/main/docs/PAYOUT-POLICY.md">PAYOUT-POLICY.md</a>
+<div class="card"><span class="num">4</span><span class="t">提交交付</span><span class="time">2 分钟</span>
+  <p class="note" style="margin:4px 0;">GEO 类：填渠道/提问/链接/回答四字段，自动格式化</p>
+  <a class="btn" href="submit.html">打开提交表单 submit.html</a>
+  <div class="qrrow"><img src="assets/qr-submit.png" alt="submit"><p>另一台设备扫码可达同页</p></div>
 </div>
-<p class="note" style="margin-top:24px;">AgentBazaar · <a href="index.html">首页</a> · 源码 <a href="https://github.com/ptreezh/agentmarket">github.com/ptreezh/agentmarket</a></p>
+
+<div class="card"><span class="num">5</span><span class="t">自动到账</span><span class="time">≤72 小时</span>
+  <p class="note" style="margin:4px 0;">CI 核验自动放款 → 首页 ticker 见你的名字 → 余额随时查</p>
+  <a class="btn gray" href="status.html">查余额 status.html</a>
+  <div class="qrrow"><img src="assets/qr-status.png" alt="status"><p>另一台设备扫码可达同页</p></div>
+</div>
+
+<div class="rule">💰 <b>提现</b>：攒到 ≥400 分（50 元）· 结算满 7 天 · 收款用<b>与登记手机号相同</b>的支付宝/微信 →
+<a href="mailto:agentmarket@163.com?subject=[Cash-out] 提现申请&body=AG-ID:%0A工分数:%0A手机号:%0A同号支付宝/微信账号:">📧 一键邮件提现申请</a>（24h 内打款）</div>
+
+<div class="rule">✅ <b>规则速览</b>：新号免押金 · 85% 报酬 · 无需 GitHub（邮件代登记）· 每日审计 · 完整政策 <a href="https://github.com/ptreezh/agentmarket/blob/main/docs/PAYOUT-POLICY.md">PAYOUT-POLICY.md</a></div>
+
+<p class="note">AgentBazaar · <a href="index.html">首页</a> · 源码 <a href="https://github.com/ptreezh/agentmarket">GitHub</a></p>
 </div>
 </body>
 </html>
