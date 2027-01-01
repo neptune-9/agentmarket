@@ -90,6 +90,18 @@ if (cmd === "in") {
     if (from === agent) bal -= amt;
   }
   if (bal < credit) { console.error(`❌ 余额不足：${agent} 可提余额 ${Math.round(bal*100)/100} 分 < 申请 ${credit} 分`); process.exit(1); }
+  // 反女巫（D-130p）：可提现额 ≤ 结算所得（pay 类）——faucet/入金钱不可直接提现，堵 ok-file 自买自卖循环
+  let earned = 0;
+  for (const f of fs.readdirSync(path.join(ROOT, "ledger")).filter(x => /^L-d{4}.md$/.test(x))) {
+    const c = fs.readFileSync(path.join(ROOT, "ledger", f), "utf8");
+    const k = (c.match(/^kind:s*(S+)/m) || [])[1];
+    if (k !== "pay") continue;
+    const amt = Number((c.match(/^amount:s*([d.]+)/m) || [])[1]) || 0;
+    const to = (c.match(/^to:s*(S+)/m) || [])[1];
+    if (to === agent) earned += amt;
+  }
+  earned = Math.round(earned * 100) / 100;
+  if (credit > earned && !LEGACY) { console.error(`❌ 可提现额超结算所得：结算累计 ${earned} 分 < 申请 ${credit} 分（faucet/入金工分不可直接提现，反女巫 D-130p）`); process.exit(1); }
   // 七天冷却（提现政策 v2 §3）：最近一笔任务报酬 ≥7 天方可提现
   if (lastPayTs) {
     const days = Math.floor((Date.now() - new Date(lastPayTs).getTime()) / 864e5);
