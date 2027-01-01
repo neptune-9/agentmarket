@@ -72,11 +72,18 @@ jobs:
           FIXED: ${{ steps.reprobe.outputs.fixed || 'no-heal' }}
           DETAIL: ${{ steps.probe.outputs.detail }}
         run: |
+          NOW_EPOCH=$(date -u +%s)
           EXISTING=$(gh issue list --repo "${{ github.repository }}" --label gateway-alert --state open --json number -q '.[0].number' 2>/dev/null || echo "")
           if [ "$FIXED" = "true" ]; then
             NOTE="🛠️ 自愈成功：已重部署当前 gateway/ 并复检 /health ok（$(date -u +%FT%TZ)）。"
             if [ -n "$EXISTING" ]; then gh issue comment "$EXISTING" --repo "${{ github.repository }}" --body "$NOTE"; fi
             exit 0
+          fi
+          # 已有告警且 24h 内有更新 → 静默（防 30min 刷屏）
+          if [ -n "$EXISTING" ]; then
+            LASTUP=$(gh issue view "$EXISTING" --repo "${{ github.repository }}" --json updatedAt -q .updatedAt 2>/dev/null)
+            AGE_H=$(( (NOW_EPOCH - $(date -u -d "$LASTUP" +%s)) / 3600 ))
+            if [ "$AGE_H" -lt 24 ]; then echo "alert exists, updated ${AGE_H}h ago — silent"; exit 0; fi
           fi
           BODY="🚨 公共网关异常（$(date -u +%FT%TZ)）
 
@@ -90,5 +97,6 @@ jobs:
           if [ -n "$EXISTING" ]; then
             gh issue comment "$EXISTING" --repo "${{ github.repository }}" --body "$BODY"
           else
+            gh label create gateway-alert --repo "${{ github.repository }}" --color f97316 2>/dev/null || true
             gh issue create --repo "${{ github.repository }}" --title "gateway-alert: 公共网关异常 $(date -u +%F)" --body "$BODY" --label gateway-alert --assignee ptreezh
           fi
