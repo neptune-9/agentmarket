@@ -18,7 +18,22 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: '20' }
+      - name: Per-user rate limit (≤3 次 /register 每账号，D-130p 反女巫)
+        id: rate
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AUTHOR: ${{ github.event.comment.user.login }}
+        run: |
+          N=$(gh api "repos/${{ github.repository }}/issues/${{ github.event.issue.number }}/comments" --paginate \
+            -q "[.[] | select(.user.login == env.AUTHOR)] | length" 2>/dev/null || echo 1)
+          echo "prior /register comments by $AUTHOR (incl. this): $N"
+          if [ "$N" -gt 3 ]; then
+            gh issue comment "${{ github.event.issue.number }}" --repo "${{ github.repository }}" \
+              --body "⛔ 注册频率限制：每个 GitHub 账号最多 3 次 /register 提交（当前第 $N 次）。如有特殊需求请开 [Business] issue 联系运营者。"
+            echo "ratelimited=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Configure git
+        if: steps.rate.outputs.ratelimited != 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -26,6 +41,7 @@ jobs:
           git config --global user.name "register-gateway"
           git config --global url."https://x-access-token:${GH_TOKEN}@github.com/".insteadOf "https://github.com/"
       - name: Validate + register
+        if: steps.rate.outputs.ratelimited != 'true'
         id: reg
         env:
           COMMENT: ${{ github.event.comment.body }}
@@ -39,7 +55,7 @@ jobs:
           echo "$OUT"
           exit 0
       - name: Commit registration
-        if: steps.reg.outputs.rc == '0'
+        if: steps.reg.outputs.rc == '0' && steps.rate.outputs.ratelimited != 'true'
         run: |
           git add agents/
           git diff --cached --quiet && { echo "no-diff"; exit 0; }
