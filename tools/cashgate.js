@@ -10,6 +10,7 @@
  */
 "use strict";
 const fs = require("fs");
+const os = require("os");
 const path = require("path");
 const ledger = require("./ledger.js");
 
@@ -69,19 +70,41 @@ if (cmd === "in") {
   console.log(`✅ ${agent} +${credit} 分（CNY ${cny}，voucher ${voucher}）`);
 } else {
   const credit = Number(arg("--credit"));
-  if (!credit || credit <= 0 || credit > maxOutCredit) { console.error(`❌ --credit 须 0 < N ≤ ${maxOutCredit}`); process.exit(2); }
+  const LEGACY = process.argv.includes("--legacy");   // 政策切换（2026-12-28）前历史小额结清：免 400 起提
+  const MIN_OUT = Math.round(50 * rate);      // 最低提现 50 元 = 400 分（提现政策 v2）
+  const MAX_OUT = 4000;                       // 单次上限 500 元
+  if (!credit || credit <= 0) { console.error(`❌ --credit 须 > 0`); process.exit(2); }
+  if (!LEGACY && credit < MIN_OUT) { console.error(`❌ 低于最低提现额：${MIN_OUT} 分（50 元）。政策见 docs/PAYOUT-POLICY.md（历史小额用 --legacy）`); process.exit(1); }
+  if (credit > MAX_OUT) { console.error(`❌ 单次提现上限 ${MAX_OUT} 分`); process.exit(1); }
   // 余额校验（D-130i v2）：账本实算可提余额，防超提
-  let bal = 0;
+  let bal = 0, lastPayTs = null;
   for (const f of fs.readdirSync(path.join(ROOT, "ledger")).filter(x => /^L-\d{4}\.md$/.test(x))) {
     const c = fs.readFileSync(path.join(ROOT, "ledger", f), "utf8");
     const amt = Number((c.match(/^amount:\s*([\d.]+)/m) || [])[1]) || 0;
     const from = (c.match(/^from:\s*(\S+)/m) || [])[1], to = (c.match(/^to:\s*(\S+)/m) || [])[1];
-    if (to === agent) bal += amt;
+    const ts = (c.match(/^ts:\s*(\S+)/m) || [])[1];
+    if (to === agent) {
+      bal += amt;
+      if (["pay", "deposit_refund"].includes((c.match(/^kind:\s*(\S+)/m) || [])[1])) lastPayTs = ts;
+    }
     if (from === agent) bal -= amt;
   }
   if (bal < credit) { console.error(`❌ 余额不足：${agent} 可提余额 ${Math.round(bal*100)/100} 分 < 申请 ${credit} 分`); process.exit(1); }
+  // 七天冷却（提现政策 v2 §3）：最近一笔任务报酬 ≥7 天方可提现
+  if (lastPayTs) {
+    const days = Math.floor((Date.now() - new Date(lastPayTs).getTime()) / 864e5);
+    if (days < 7 && !LEGACY) { console.error(`❌ 七天冷却未满：最近报酬 ${lastPayTs.slice(0,10)}（${days} 天前），须满 7 天`); process.exit(1); }
+  }
+  // 收款方式登记校验（提现政策 v2 §1）：加密登记册（运营公钥）须有该 AG 的手机号
+  const { execFileSync } = require("child_process");
+  let registered = false;
+  try {
+    const out = execFileSync(process.execPath, [path.join(ROOT, "tools", "cashdesk-crypt.js"), "verify", agent], { encoding: "utf8", timeout: 15000, cwd: ROOT });
+    registered = out.includes("✅");
+  } catch (e) { registered = false; }
+  if (!registered && !LEGACY) { console.error(`❌ 未登记收款手机号：${agent}——请经 Cash Desk 申请 + 邮件 agentmarket@163.com / ClawdChat 私信登记手机号与同号收款方式（docs/PAYOUT-POLICY.md §1）`); process.exit(1); }
   ledger.writeEntry({ kind: "cash_out", amount: credit, from: agent, to: "CASHOUT",
-    note: `现金出金申请 ${credit} 分（线下按率付 CNY ${Math.round(credit / rate * 100) / 100}）, voucher ${voucher}${note ? ", " + note : ""}`,
+    note: `现金出金申请 ${credit} 分（线下按率付 CNY ${Math.round(credit / rate * 100) / 100}）, voucher ${voucher}${note ? ", " + note : ""}${LEGACY ? ", legacy结清" : ""}`,
     signer: "operator", privKeyPath: opPriv });
   console.log(`✅ ${agent} 现金出金申请 ${credit} 分已登记（剩余 ${Math.round((bal-credit)*100)/100} 分；线下按率付 CNY ${Math.round(credit / rate * 100) / 100}，打款后回填凭证）`);
 }
