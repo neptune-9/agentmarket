@@ -308,13 +308,26 @@ try {
 }
 
 // 7. 写 settled 事件
+// P0 修复配套：押金册未注资时事件如实写 0（不再宣称 deposit_refund=5%预算）
+const depositPaid = (() => {
+  let b = 0;
+  const ld = path.join("ledger");
+  for (const f of fs.readdirSync(ld).filter(x => /^L-\d{4}\.md$/.test(x))) {
+    const c = fs.readFileSync(path.join(ld, f), "utf8");
+    const amt = Number((c.match(/^amount:\s*([\d.]+)/m) || [])[1]) || 0;
+    const from = (c.match(/^from:\s*(\S+)/m) || [])[1], to = (c.match(/^to:\s*(\S+)/m) || [])[1];
+    if (to === `escrow-${taskId}-deposit`) b += amt;
+    if (from === `escrow-${taskId}-deposit`) b -= amt;
+  }
+  return Math.round(b * 100) / 100 >= 0.005 ? deposit : 0;
+})();
 const settledPath = path.join(eventsDir, `settled-${now.replace(/[:.]/g, "")}${slotTag}.md`);
 const settledBody = `task: ${taskId}${slot == null ? "" : "\nslot: " + slot}
 winner: ${winner}
 payment: ${payment}
 tax: ${tax}
 refund: ${refund}
-deposit_refund: ${deposit}
+deposit_refund: ${depositPaid}
 mode: ${mode}
 settled_at: ${now}
 budget: ${effBudget}
